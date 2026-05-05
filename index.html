@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0814" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>WebAR – Marker-Based 3D Experience</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://aframe.io/releases/1.0.4/aframe.min.js"></script>
+  <script src="https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar.js"></script>
+</head>
+<body>
+
+  <!-- AR Scene — always in DOM so WebGL/camera initialises immediately -->
+  <a-scene
+    vr-mode-ui="enabled: false"
+    arjs="sourceType: webcam; debugUIEnabled: false; detectionMode: mono;"
+    renderer="antialias: true; alpha: true; logarithmicDepthBuffer: true;"
+    loading-screen="enabled: false"
+    style="background: transparent !important;"
+  >
+    <a-light type="ambient" color="#ffffff" intensity="1.5"></a-light>
+    <a-light type="directional" color="#ffffff" intensity="1.8" position="-1 4 3" castShadow="true"></a-light>
+    <a-light type="point" color="#a78bfa" intensity="1.0" position="0 3 0" distance="10"></a-light>
+    <a-light type="hemisphere" color="#ffffff" groundColor="#000000" intensity="1.0"></a-light>
+
+    <a-marker preset="hiro" smooth="true" smoothCount="5" emitevents="true" id="hiro-marker">
+      <a-entity id="ar-object-container"></a-entity>
+    </a-marker>
+
+    <a-entity camera></a-entity>
+  </a-scene>
+
+  <!-- ═══ SPLASH OVERLAY ═══ -->
+  <div id="splash">
+    <div id="splash-content">
+      <div id="splash-icon">🔮</div>
+      <h1 id="splash-title">Web<span>AR</span></h1>
+      <p id="splash-sub">Marker-based Augmented Reality</p>
+
+      <div id="splash-steps">
+        <div class="splash-step">
+          <span class="splash-step-num">1</span>
+          <span>Tap <strong>Start AR</strong> and allow camera access</span>
+        </div>
+        <div class="splash-step">
+          <span class="splash-step-num">2</span>
+          <span>Print the <strong>Hiro marker</strong> and lay it flat</span>
+        </div>
+        <div class="splash-step">
+          <span class="splash-step-num">3</span>
+          <span>Point your camera at the marker → <strong>3D object appears!</strong></span>
+        </div>
+      </div>
+
+      <button id="start-btn" onclick="requestCamera()">▶ &nbsp;Start AR</button>
+      <a href="print-marker.html" id="marker-link">🖨️ Get Hiro Marker to Print</a>
+    </div>
+  </div>
+
+  <!-- ═══ CAMERA ERROR ═══ -->
+  <div id="cam-error">
+    <div id="cam-error-content">
+      <div style="font-size:3.5rem">📷</div>
+      <h2>Camera Access Needed</h2>
+      <p>This AR app needs your camera. It looks like permission was denied.</p>
+      <div class="err-steps">
+        <div class="err-step">Open browser <strong>Settings → Site Permissions</strong></div>
+        <div class="err-step">Allow <strong>Camera</strong> for this site</div>
+        <div class="err-step">Come back and <strong>reload the page</strong></div>
+      </div>
+      <button class="err-btn" onclick="location.reload()">🔄 Reload & Try Again</button>
+    </div>
+  </div>
+
+  <!-- ═══ HUD — shown after splash dismissed ═══ -->
+  <div id="hud">
+
+    <!-- Top bar -->
+    <header id="top-bar">
+      <div id="logo">
+        <div class="icon">🔮</div>
+        <div class="brand">Web<span>AR</span></div>
+      </div>
+      <div id="status-badge">
+        <div id="status-dot"></div>
+        <span id="status-text">Scanning…</span>
+      </div>
+    </header>
+
+    <!-- Centre scan hint — hidden once marker is found -->
+    <div id="center-area">
+      <div id="scan-hint">
+        <div class="scan-ring">
+          <span class="scan-ring-inner">🎯</span>
+        </div>
+        <p class="scan-hint-text">Point camera at the <strong>Hiro</strong> marker</p>
+      </div>
+    </div>
+
+    <!-- Bottom object switcher -->
+    <footer id="bottom-panel">
+      <div id="object-selector" role="group" aria-label="Select 3D object"></div>
+      <div id="info-bar">
+        <span>Object:</span>
+        <span id="current-label">Astronaut</span>
+        <span class="sep">|</span>
+        <span>Markers:</span>
+        <span id="marker-count">0</span>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Utility buttons (visible after AR starts) -->
+  <a id="print-link" href="print-marker.html" title="Print Marker">🖨️</a>
+  <button id="back-btn" onclick="location.reload()" title="Back to menu">✕</button>
+
+  <!-- Toast notification -->
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    async function requestCamera() {
+      try {
+        const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        s.getTracks().forEach(t => t.stop());
+        startAR();
+      } catch (e) {
+        document.getElementById('splash').style.display = 'none';
+        document.getElementById('cam-error').style.display = 'flex';
+      }
+    }
+
+    function startAR() {
+      document.getElementById('splash').style.display    = 'none';
+      document.getElementById('hud').style.display       = 'flex';
+      document.getElementById('print-link').style.display = 'block';
+      document.getElementById('back-btn').style.display  = 'block';
+      if (typeof window.initARApp === 'function') window.initARApp();
+    }
+  </script>
+  <script src="app.js"></script>
+</body>
+</html>

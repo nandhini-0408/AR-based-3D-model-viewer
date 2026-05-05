@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Print Hiro Marker – WebAR</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap');
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: #0a0814;
+      color: #f1f0ff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 32px 20px;
+      gap: 24px;
+    }
+
+    h1 { font-size: 1.8rem; font-weight: 700; text-align: center; }
+    h1 span { color: #a78bfa; }
+
+    p.sub {
+      color: #9ca3af;
+      text-align: center;
+      font-size: 0.95rem;
+      max-width: 460px;
+      line-height: 1.6;
+    }
+
+    /* ── Marker Card ── */
+    .marker-card {
+      background: white;
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow:
+        0 0 0 8px rgba(124,58,237,0.25),
+        0 0 60px rgba(124,58,237,0.3),
+        0 20px 60px rgba(0,0,0,0.7);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /*
+      The OFFICIAL Hiro marker image served directly from AR.js GitHub.
+      This is the exact pixel-perfect pattern that AR.js's ARToolKit
+      computer vision algorithm is trained to detect.
+      DO NOT substitute with a custom SVG or QR code.
+    */
+    .hiro-img {
+      display: block;
+      width: 280px;
+      height: 280px;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .marker-label {
+      font-size: 0.8rem;
+      color: #555;
+      font-family: monospace;
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+
+    .print-btn {
+      background: linear-gradient(135deg, #7c3aed, #4f46e5);
+      color: white;
+      border: none;
+      padding: 14px 36px;
+      border-radius: 40px;
+      font-size: 1rem;
+      font-weight: 600;
+      font-family: 'Outfit', sans-serif;
+      cursor: pointer;
+      box-shadow: 0 0 24px rgba(124,58,237,0.5);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .print-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(124,58,237,0.7);
+    }
+
+    .tips {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 420px;
+      width: 100%;
+    }
+    .tip {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(167,139,250,0.15);
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-size: 0.88rem;
+      color: #d1d5db;
+      line-height: 1.5;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .tip .e { flex-shrink: 0; font-size: 1.1rem; }
+
+    .back-link {
+      color: #a78bfa;
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+    .back-link:hover { text-decoration: underline; }
+
+    /* ── Print CSS — shows ONLY the marker ── */
+    @media print {
+      body {
+        background: white !important;
+        color: black !important;
+        padding: 10mm;
+        justify-content: center;
+        gap: 8mm;
+      }
+      .print-btn, .back-link, .tips { display: none !important; }
+      h1 { color: black; font-size: 1.3rem; }
+      h1 span { color: #4f46e5; }
+      p.sub { color: #444; font-size: 0.85rem; }
+      .marker-card {
+        box-shadow: none !important;
+        border: 2px solid #ccc;
+        padding: 16px;
+        border-radius: 8px;
+      }
+      .hiro-img {
+        width: 200px;
+        height: 200px;
+      }
+      .marker-label { color: #333; }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🖨️ Print the <span>Hiro</span> Marker</h1>
+  <p class="sub">
+    This is the <strong>official AR.js Hiro marker</strong> — the exact pattern your phone's camera tracks.
+    Print it, place it flat on a table, then open the AR app on your phone.
+  </p>
+
+  <div class="marker-card">
+    <!--
+      Priority 1: official AR-js-org GitHub (most up-to-date)
+      Priority 2: Jerome Etienne's original (older but widely cached)
+      Priority 3: local fallback
+    -->
+    <img
+      class="hiro-img"
+      src="https://raw.githubusercontent.com/AR-js-org/AR.js/master/data/images/hiro.png"
+      alt="Official AR.js Hiro Marker"
+      crossorigin="anonymous"
+      onerror="this.src='https://jeromeetienne.github.io/AR.js/data/images/HIRO.jpg'"
+    />
+    <span class="marker-label">HIRO · AR.js Official Marker</span>
+  </div>
+
+  <button class="print-btn" onclick="window.print()">🖨️ Print Now</button>
+
+  <div class="tips">
+    <div class="tip">
+      <span class="e">📄</span>
+      Print on <strong>plain white paper</strong> — glossy paper causes reflections that confuse tracking.
+    </div>
+    <div class="tip">
+      <span class="e">📐</span>
+      Keep the marker <strong>flat on a hard surface</strong>. Curved or wrinkled paper won't track correctly.
+    </div>
+    <div class="tip">
+      <span class="e">💡</span>
+      Make sure the area is <strong>well-lit</strong> — avoid shadows falling across the marker.
+    </div>
+    <div class="tip">
+      <span class="e">📏</span>
+      Hold your phone <strong>20–50 cm</strong> away from the marker and keep it steady for a moment.
+    </div>
+    <div class="tip">
+      <span class="e">🚫</span>
+      <strong>Do not use a QR code</strong> as a marker — the app only recognises this specific Hiro pattern.
+    </div>
+  </div>
+
+  <a class="back-link" href="index.html">← Back to AR Experience</a>
+
+</body>
+</html>
